@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高爾夫揮桿骨架偵測 (Golf Swing Pose Analyzer)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#10b981">
+    <!-- MediaPipe Tasks Vision (Imported in JS via Skypack/CDN) -->
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>高爾夫揮桿姿勢分析</h1>
+            <p>上傳您的揮桿影片，我們會自動偵測並畫出您的身體骨架，協助您分析動作。</p>
+        </header>
+
+        <main>
+            <section class="upload-section">
+                <label for="video-upload" class="upload-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    選擇影片 (MP4)
+                </label>
+                <input type="file" id="video-upload" accept="video/mp4,video/x-m4v,video/*" />
+            </section>
+
+            <section class="status-section">
+                <div id="loading" class="loading-state">
+                    <span class="loader"></span>
+                    <p id="loading-text">正在初始化 MediaPipe 模型，請稍候...</p>
+                </div>
+            </section>
+
+            <section class="video-section" id="video-container" style="display: none;">
+                <div class="video-content-stack" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+                    <!-- Both video and canvas will overlap perfectly here -->
+                    <div class="media-wrapper">
+                        <video id="swing-video" controls muted playsinline></video>
+                        <canvas id="output-canvas"></canvas>
+                    </div>
+
+                    <div id="controls" class="controls-panel">
+                        <button id="reanalyze-btn" class="action-btn btn-large btn-secondary">🔄 重新分析</button>
+                        <button id="ai-diagnose-btn" class="action-btn btn-large btn-primary">🤖 AI診斷</button>
+                    </div>
+
+                    <div id="ai-report-panel" class="report-panel">
+                        <div class="report-header">
+                            <h2>=== 揮桿診斷報告 ===</h2>
+                            <div class="score-box" id="ai-score">整體評分：--/100</div>
+                        </div>
+                        <div class="report-body" id="ai-report-content">
+                            <!-- Content populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script type="module" src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('SW registered', reg))
+                    .catch(err => console.log('SW registration failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
